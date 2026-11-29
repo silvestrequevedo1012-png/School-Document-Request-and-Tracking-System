@@ -14,17 +14,25 @@ export default function AdminAuditLogs() {
 
   useEffect(() => {
     let active = true
+    const controller = new AbortController()
     setLoading(true)
     setError('')
-    api.get('/api/admin/audit-logs', { params: { search, action, page, page_size: 10 } })
+    api.get('/api/admin/audit-logs', {
+      params: { search, action, page, page_size: 10 },
+      signal: controller.signal,
+    })
       .then(({ data: result }) => {
         if (active) setData({ items: result.items || [], pages: result.pages || 1 })
       })
       .catch(err => {
+        if (err.code === 'ERR_CANCELED') return
         if (active) setError(err.response?.data?.detail || 'Could not load audit logs. Check that the API is online and your account has administrator access.')
       })
       .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    return () => {
+      active = false
+      controller.abort()
+    }
   }, [search, action, page])
 
   return <>

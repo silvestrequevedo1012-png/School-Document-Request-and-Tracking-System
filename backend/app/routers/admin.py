@@ -1,5 +1,4 @@
 from datetime import date, datetime, timezone
-from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -24,8 +23,6 @@ from ..services.email_service import (
     send_release_date_changed_email, send_test_email,
 )
 from ..algorithms.queue import FIFOQueue
-from ..algorithms.searching import linear_search_by_requester, binary_search_by_request_id
-from ..algorithms.sorting import bubble_sort
 
 router = APIRouter(prefix="/api/admin", tags=["Administration"])
 
@@ -324,46 +321,3 @@ def test_email(payload: TestEmailRequest, db: Session = Depends(get_db), admin: 
     return {"detail": "Test email sent" if sent else "Test email failed", "sent": sent}
 
 
-@router.get("/dsa")
-def dsa_demo(search_name: str = "", search_request_id: str = "", sort_key: str = "request_id",
-             db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    records = db.query(DocumentRequest).order_by(DocumentRequest.submitted_at.asc()).all()
-    serial = [serialize(db, item) for item in records]
-    for item in serial:
-        item["submitted_at"] = str(item["submitted_at"])
-        item["release_date"] = str(item["release_date"]) if item["release_date"] else None
-    rows = []
-    for item in serial:
-        row = SimpleNamespace(**item)
-        rows.append(row)
-    queue = FIFOQueue()
-    for item in records:
-        if item.status == "Pending":
-            queue.enqueue(item.request_id)
-    linear = linear_search_by_requester(rows, search_name) if search_name else []
-    request_sorted = bubble_sort(rows, "request_id")
-    binary = binary_search_by_request_id(request_sorted, search_request_id) if search_request_id else None
-    before = serial
-    after_rows = bubble_sort(rows, sort_key)
-    after = [{key: getattr(row, key) for key in ("request_id", "requester_name", "submitted_at", "release_date")} for row in after_rows]
-    return {
-        "queue": queue.all(),
-        "linear_search": [serialize_row(row) for row in linear],
-        "binary_search": serialize_row(binary) if binary else None,
-        "before_sort": before,
-        "after_sort": after,
-        "complexities": {"fifo": "O(1) enqueue/dequeue", "linear": "O(n)", "binary": "O(log n)", "bubble": "O(n²)"},
-    }
-
-
-def serialize_row(row):
-    if row is None:
-        return None
-    return {
-        "request_id": getattr(row, "request_id", None),
-        "requester_name": getattr(row, "requester_name", None),
-        "submitted_at": getattr(row, "submitted_at", None),
-        "release_date": getattr(row, "release_date", None),
-        "status": getattr(row, "status", None),
-        "document_type": getattr(row, "document_type", None),
-    }

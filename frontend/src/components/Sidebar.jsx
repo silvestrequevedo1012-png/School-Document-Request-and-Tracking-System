@@ -12,7 +12,7 @@ export default function Sidebar() {
   ]
   const admin = [
     ['/admin/users', 'Users', 'Users', 'US'],
-    ['/admin/email', 'Email Logs', 'Email', 'EM'], ['/admin/audit-logs', 'Audit Logs', 'Audit', 'AU'], ['/admin/dsa', 'DSA Demo', 'DSA', 'DS']
+    ['/admin/email', 'Email Logs', 'Email', 'EM'], ['/admin/audit-logs', 'Audit Logs', 'Audit', 'AU']
   ]
   const link = ([path, label, compact, icon]) => <NavLink key={path} to={path} aria-label={label}><span className="sidebar-icon" aria-hidden="true">{icon}</span><span className="sidebar-desktop-label">{label}</span><span className="sidebar-mobile-label">{compact}</span></NavLink>
   return (

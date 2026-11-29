@@ -16,7 +16,6 @@ import AdminRequestDetails from './pages/AdminRequestDetails'
 import AdminUsers from './pages/AdminUsers'
 import AdminEmail from './pages/AdminEmail'
 import AdminAuditLogs from './pages/AdminAuditLogs'
-import DSADemo from './pages/DSADemo'
 import { useAuth } from './context/AuthContext'
 
 function AppShell({ children }) {
@@ -51,7 +50,6 @@ export default function App() {
     <Route path="/admin/users" element={protectedPage(<AdminUsers />, administrators)} />
     <Route path="/admin/email" element={protectedPage(<AdminEmail />, administrators)} />
     <Route path="/admin/audit-logs" element={protectedPage(<AdminAuditLogs />, administrators)} />
-    <Route path="/admin/dsa" element={protectedPage(<DSADemo />, administrators)} />
     <Route path="*" element={<RoleHome />} />
   </Routes>
 }
