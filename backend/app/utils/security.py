@@ -72,3 +72,9 @@ def require_request_staff(user: User = Depends(get_current_user)) -> User:
     if user.role not in REQUEST_STAFF_ROLES:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Registrar or Administrator access required")
     return user
+
+
+def require_registrar(user: User = Depends(get_current_user)) -> User:
+    if user.role != "Registrar":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Registrar access required")
+    return user

@@ -6,7 +6,11 @@ export default function ProtectedRoute({ children, allowedRoles, allowIncomplete
   const { user, loading } = useAuth()
   if (loading) return <LoadingSpinner />
   if (!user) return <Navigate to="/login" replace />
-  const home = user.role === 'User' ? '/dashboard' : '/admin'
+  const home = user.role === 'User'
+    ? '/dashboard'
+    : user.role === 'Registrar'
+      ? '/admin'
+      : '/admin/users'
   if (user.profile_complete === false && !allowIncompleteProfile) return <Navigate to="/complete-profile" replace />
   if (user.profile_complete !== false && allowIncompleteProfile) return <Navigate to={home} replace />
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to={home} replace />

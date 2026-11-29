@@ -24,13 +24,26 @@ export default function Login() {
         setError('This account does not have administrator access.')
         return
       }
-      navigate(adminLogin ? '/admin' : authenticated.profile_complete ? '/dashboard' : '/complete-profile', { replace: true })
+      const destination = authenticated.role === 'Administrator'
+        ? '/admin/users'
+        : authenticated.role === 'Registrar'
+          ? '/admin'
+          : authenticated.profile_complete ? '/dashboard' : '/complete-profile'
+      navigate(destination, { replace: true })
     }).catch(() => setError('Google sign-in failed. Please try again.'))
   }, [location.search])
   useEffect(() => {
     if (!user) return
     if (adminLogin) {
-      if (user.role === 'Administrator') navigate('/admin', { replace: true })
+      if (user.role === 'Administrator') navigate('/admin/users', { replace: true })
+      return
+    }
+    if (user.role === 'Administrator') {
+      navigate('/admin/users', { replace: true })
+      return
+    }
+    if (user.role === 'Registrar') {
+      navigate('/admin', { replace: true })
       return
     }
     navigate(user.profile_complete ? '/dashboard' : '/complete-profile', { replace: true })
@@ -49,7 +62,12 @@ export default function Login() {
         return
       }
       const authenticated = await loginWithToken(data.access_token)
-      navigate(adminLogin ? '/admin' : authenticated.profile_complete ? '/dashboard' : '/complete-profile')
+      const destination = authenticated.role === 'Administrator'
+        ? '/admin/users'
+        : authenticated.role === 'Registrar'
+          ? '/admin'
+          : authenticated.profile_complete ? '/dashboard' : '/complete-profile'
+      navigate(destination)
     } catch (err) {
       const detail = err.response?.data?.detail
       setError(Array.isArray(detail) ? detail.map(item => item.msg).join(' ') : detail || 'Could not connect. Please try again.')

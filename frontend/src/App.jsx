@@ -17,15 +17,23 @@ import AdminUsers from './pages/AdminUsers'
 import AdminEmail from './pages/AdminEmail'
 import AdminAuditLogs from './pages/AdminAuditLogs'
 import DSADemo from './pages/DSADemo'
+import { useAuth } from './context/AuthContext'
 
 function AppShell({ children }) {
   return <><Navbar /><div className="app-layout"><Sidebar /><main className="main-content">{children}</main></div></>
 }
 
+function RoleHome() {
+  const { user } = useAuth()
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role === 'Administrator') return <Navigate to="/admin/users" replace />
+  if (user.role === 'Registrar') return <Navigate to="/admin" replace />
+  return <Navigate to="/dashboard" replace />
+}
+
 export default function App() {
   const protectedPage = (page, allowedRoles, allowIncompleteProfile = false) => <ProtectedRoute allowedRoles={allowedRoles} allowIncompleteProfile={allowIncompleteProfile}><AppShell>{page}</AppShell></ProtectedRoute>
   const users = ['User']
-  const requestStaff = ['Administrator', 'Registrar']
   const administrators = ['Administrator']
   return <Routes>
     <Route path="/login" element={<Login />} />
@@ -37,13 +45,13 @@ export default function App() {
     <Route path="/requests/:requestId" element={protectedPage(<RequestDetails />, users)} />
     <Route path="/notifications" element={protectedPage(<Notifications />, users)} />
     <Route path="/profile" element={protectedPage(<Profile />)} />
-    <Route path="/admin" element={protectedPage(<AdminDashboard />, requestStaff)} />
-    <Route path="/admin/requests" element={protectedPage(<AdminRequests />, requestStaff)} />
-    <Route path="/admin/requests/:requestId" element={protectedPage(<AdminRequestDetails />, requestStaff)} />
+    <Route path="/admin" element={protectedPage(<AdminDashboard />, ['Registrar'])} />
+    <Route path="/admin/requests" element={protectedPage(<AdminRequests />, ['Registrar'])} />
+    <Route path="/admin/requests/:requestId" element={protectedPage(<AdminRequestDetails />, ['Registrar'])} />
     <Route path="/admin/users" element={protectedPage(<AdminUsers />, administrators)} />
     <Route path="/admin/email" element={protectedPage(<AdminEmail />, administrators)} />
     <Route path="/admin/audit-logs" element={protectedPage(<AdminAuditLogs />, administrators)} />
     <Route path="/admin/dsa" element={protectedPage(<DSADemo />, administrators)} />
-    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    <Route path="*" element={<RoleHome />} />
   </Routes>
 }
