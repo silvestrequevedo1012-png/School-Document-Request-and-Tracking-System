@@ -1,5 +1,7 @@
 import smtplib
 
+from fastapi import BackgroundTasks
+
 from app.services import email_service
 
 
@@ -104,3 +106,14 @@ def test_send_fails_when_no_provider_is_configured(monkeypatch):
     assert db.item.status == "Failed"
     assert db.item.error_message == "No SMTP providers are configured"
     assert FakeSMTP.attempts == []
+
+
+def test_request_email_is_queued_as_a_background_task():
+    background_tasks = BackgroundTasks()
+
+    email_service.schedule_request_email(background_tasks, 12, "processing")
+
+    assert len(background_tasks.tasks) == 1
+    task = background_tasks.tasks[0]
+    assert task.func is email_service._send_request_email_in_background
+    assert task.args == (12, "processing")

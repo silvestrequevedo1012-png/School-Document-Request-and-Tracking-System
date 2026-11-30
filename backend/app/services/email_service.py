@@ -2,8 +2,11 @@ import smtplib
 from email.message import EmailMessage
 from datetime import date
 
+from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 from ..config import settings
+from ..database import SessionLocal
+from ..models.document_request import DocumentRequest
 from ..models.email_log import EmailLog
 
 
@@ -148,3 +151,36 @@ def send_test_email(db, recipient: str):
         release_date = None
     html = _html("Email Delivery Test", TestRequest(), "Test", "This is a test email sent by the School Document Request System.", "No further action is required.")
     return _send(db, recipient, "School System - Email Delivery Test", html, "Test")
+
+
+_REQUEST_EMAIL_SENDERS = {
+    "submitted": send_request_submitted_email,
+    "processing": send_processing_email,
+    "on_hold": send_hold_email,
+    "rejected": send_rejection_email,
+    "ready_for_claim": send_ready_for_claim_email,
+    "released": send_release_email,
+    "cancelled": send_cancelled_email,
+    "release_date_changed": send_release_date_changed_email,
+}
+
+
+def _send_request_email_in_background(request_id: int, email_type: str):
+    sender = _REQUEST_EMAIL_SENDERS.get(email_type)
+    if sender is None:
+        raise ValueError(f"Unknown request email type: {email_type}")
+
+    db = SessionLocal()
+    try:
+        request = db.query(DocumentRequest).filter(DocumentRequest.id == request_id).first()
+        if request is None:
+            raise LookupError(f"Cannot send {email_type} email: request {request_id} was not found")
+        sender(db, request)
+    finally:
+        db.close()
+
+
+def schedule_request_email(background_tasks: BackgroundTasks, request_id: int, email_type: str):
+    if email_type not in _REQUEST_EMAIL_SENDERS:
+        raise ValueError(f"Unknown request email type: {email_type}")
+    background_tasks.add_task(_send_request_email_in_background, request_id, email_type)

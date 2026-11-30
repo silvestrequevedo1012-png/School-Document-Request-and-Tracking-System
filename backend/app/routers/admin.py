@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -18,9 +18,7 @@ from ..utils.security import hash_password, require_admin, require_registrar, re
 from ..services.request_service import change_status
 from ..services.notification_service import create_notification
 from ..services.email_service import (
-    send_processing_email, send_hold_email, send_rejection_email,
-    send_ready_for_claim_email, send_release_email, send_cancelled_email,
-    send_release_date_changed_email, send_test_email,
+    schedule_request_email, send_test_email,
 )
 from ..algorithms.queue import FIFOQueue
 
@@ -81,7 +79,7 @@ def dashboard(db: Session = Depends(get_db), admin: User = Depends(require_regis
 
 
 @router.post("/requests/{request_id}/process")
-def process_request(request_id: str = None, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def process_request(background_tasks: BackgroundTasks, request_id: str = None, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     if request_id is None:
         item = db.query(DocumentRequest).filter(DocumentRequest.status == "Pending").order_by(DocumentRequest.submitted_at.asc()).first()
     else:
@@ -93,39 +91,39 @@ def process_request(request_id: str = None, db: Session = Depends(get_db), admin
     audit(db, admin, item, "PROCESS_REQUEST", "Changed status from Pending to Processing")
     db.commit()
     db.refresh(item)
-    send_processing_email(db, item)
+    schedule_request_email(background_tasks, item.id, "processing")
     return serialize(db, item)
 
 
 @router.post("/requests/process-next")
-def process_next(db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
-    return process_request(db=db, admin=admin)
+def process_next(background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+    return process_request(background_tasks=background_tasks, db=db, admin=admin)
 
 
 @router.post("/requests/{request_id}/hold")
-def hold_request(request_id: str, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def hold_request(request_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     change_status(db, item, "On Hold", admin.id, "Registrar placed request on hold")
     create_notification(db, item.user_id, item.id, "Request on hold", f"{item.request_id} has been placed on hold.")
     audit(db, admin, item, "HOLD_REQUEST", "Changed status to On Hold")
     db.commit()
-    send_hold_email(db, item)
+    schedule_request_email(background_tasks, item.id, "on_hold")
     return serialize(db, item)
 
 
 @router.post("/requests/{request_id}/resume")
-def resume_request(request_id: str, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def resume_request(request_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     change_status(db, item, "Processing", admin.id, "Registrar resumed processing")
     create_notification(db, item.user_id, item.id, "Request resumed", f"{item.request_id} returned to processing.")
     audit(db, admin, item, "RESUME_REQUEST", "Changed status back to Processing")
     db.commit()
-    send_processing_email(db, item)
+    schedule_request_email(background_tasks, item.id, "processing")
     return serialize(db, item)
 
 
 @router.post("/requests/{request_id}/reject")
-def reject_request(request_id: str, payload: RejectRequest, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def reject_request(request_id: str, payload: RejectRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     change_status(db, item, "Rejected", admin.id, payload.reason)
     item.rejected_at = datetime.now(timezone.utc)
@@ -134,12 +132,12 @@ def reject_request(request_id: str, payload: RejectRequest, db: Session = Depend
     create_notification(db, item.user_id, item.id, "Request rejected", f"{item.request_id} was rejected: {payload.reason}")
     audit(db, admin, item, "REJECT_REQUEST", payload.reason)
     db.commit()
-    send_rejection_email(db, item)
+    schedule_request_email(background_tasks, item.id, "rejected")
     return serialize(db, item)
 
 
 @router.post("/requests/{request_id}/cancel")
-def admin_cancel(request_id: str, payload: RejectRequest, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def admin_cancel(request_id: str, payload: RejectRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     change_status(db, item, "Cancelled", admin.id, payload.reason)
     item.cancelled_at = datetime.now(timezone.utc)
@@ -148,12 +146,12 @@ def admin_cancel(request_id: str, payload: RejectRequest, db: Session = Depends(
     create_notification(db, item.user_id, item.id, "Request cancelled", f"{item.request_id} was cancelled: {payload.reason}")
     audit(db, admin, item, "CANCEL_REQUEST", payload.reason)
     db.commit()
-    send_cancelled_email(db, item)
+    schedule_request_email(background_tasks, item.id, "cancelled")
     return serialize(db, item)
 
 
 @router.patch("/requests/{request_id}/release-date")
-def set_release_date(request_id: str, payload: ReleaseDateUpdate, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def set_release_date(request_id: str, payload: ReleaseDateUpdate, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     if payload.release_date < date.today():
         raise HTTPException(400, "Release date cannot be in the past")
@@ -162,12 +160,12 @@ def set_release_date(request_id: str, payload: ReleaseDateUpdate, db: Session = 
     create_notification(db, item.user_id, item.id, "Release date changed", f"{item.request_id} release date: {payload.release_date.strftime('%B %d, %Y')}")
     audit(db, admin, item, "SET_RELEASE_DATE", f"Release date set to {payload.release_date.isoformat()}")
     db.commit()
-    send_release_date_changed_email(db, item)
+    schedule_request_email(background_tasks, item.id, "release_date_changed")
     return serialize(db, item)
 
 
 @router.post("/requests/{request_id}/ready")
-def ready_request(request_id: str, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def ready_request(request_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     if not item.release_date:
         raise HTTPException(400, "A document release date is required before marking Ready for Claim")
@@ -175,19 +173,19 @@ def ready_request(request_id: str, db: Session = Depends(get_db), admin: User = 
     create_notification(db, item.user_id, item.id, "Ready for claim", f"{item.request_id} is ready for claim. Release date: {item.release_date.strftime('%B %d, %Y')}")
     audit(db, admin, item, "READY_FOR_CLAIM", "Changed status to Ready for Claim")
     db.commit()
-    send_ready_for_claim_email(db, item)
+    schedule_request_email(background_tasks, item.id, "ready_for_claim")
     return serialize(db, item)
 
 
 @router.post("/requests/{request_id}/release")
-def release_request(request_id: str, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+def release_request(request_id: str, background_tasks: BackgroundTasks, db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
     item = get_request(db, request_id)
     change_status(db, item, "Released", admin.id)
     item.released_at = datetime.now(timezone.utc)
     create_notification(db, item.user_id, item.id, "Document released", f"{item.request_id} has been released.")
     audit(db, admin, item, "RELEASE_DOCUMENT", "Changed status to Released")
     db.commit()
-    send_release_email(db, item)
+    schedule_request_email(background_tasks, item.id, "released")
     return serialize(db, item)
 
 

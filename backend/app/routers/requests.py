@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone, timedelta
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import or_, and_
 from sqlalchemy.orm import Session
 
@@ -12,7 +12,7 @@ from ..schemas.request import DOCUMENT_TYPES
 from ..utils.security import REQUEST_STAFF_ROLES, get_current_user
 from ..services.request_service import change_status
 from ..services.notification_service import create_notification
-from ..services.email_service import send_request_submitted_email, send_cancelled_email
+from ..services.email_service import schedule_request_email
 
 router = APIRouter(prefix="/api/requests", tags=["Requests"])
 
@@ -41,7 +41,7 @@ def serialize_request(db: Session, request: DocumentRequest):
 
 
 @router.post("")
-def create_request(payload: RequestCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def create_request(payload: RequestCreate, background_tasks: BackgroundTasks, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     if user.role != "User":
         raise HTTPException(403, "Only regular users can submit document requests")
     if payload.document_type not in DOCUMENT_TYPES:
@@ -66,7 +66,7 @@ def create_request(payload: RequestCreate, db: Session = Depends(get_db), user: 
     create_notification(db, user.id, request.id, "Request submitted", f"{request.request_id} - {request.document_type} was submitted successfully.")
     db.commit()
     db.refresh(request)
-    send_request_submitted_email(db, request)
+    schedule_request_email(background_tasks, request.id, "submitted")
     return {"detail": "Request Submitted Successfully", "request_id": request.request_id, "request": serialize_request(db, request)}
 
 
@@ -162,7 +162,7 @@ def request_detail(request_id: str, db: Session = Depends(get_db), user: User = 
 
 
 @router.patch("/{request_id}/cancel")
-def cancel_request(request_id: str, payload: CancelRequest, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def cancel_request(request_id: str, payload: CancelRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     request = db.query(DocumentRequest).filter(DocumentRequest.request_id == request_id.upper()).first()
     if not request:
         raise HTTPException(404, "Request not found")
@@ -177,5 +177,5 @@ def cancel_request(request_id: str, payload: CancelRequest, db: Session = Depend
     create_notification(db, request.user_id, request.id, "Request cancelled", f"{request.request_id} was cancelled.")
     db.commit()
     db.refresh(request)
-    send_cancelled_email(db, request)
+    schedule_request_email(background_tasks, request.id, "cancelled")
     return serialize_request(db, request)
