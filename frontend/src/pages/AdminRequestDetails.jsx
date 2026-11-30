@@ -17,9 +17,9 @@ export default function AdminRequestDetails() {
   const [modal, setModal] = useState('')
   const load = () => api.get(`/api/requests/${requestId}`).then(r => setRequest(r.data))
   useEffect(() => { load() }, [requestId])
-  const action = async (name, payload) => {
+  const action = async ({ method, url, body }) => {
     try {
-      await api({ method: name.method, url: name.url(payload), data: payload?.body })
+      await api({ method, url: url(), data: body })
       setModal('')
       await load()
     } catch (err) { alert(err.response?.data?.detail || 'Action failed') }
