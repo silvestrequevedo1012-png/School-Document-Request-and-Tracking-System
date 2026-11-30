@@ -2,6 +2,7 @@ import smtplib
 from email.message import EmailMessage
 from datetime import date
 
+import requests
 from fastapi import BackgroundTasks
 from sqlalchemy.orm import Session
 from ..config import settings
@@ -24,6 +25,28 @@ def _send_via_smtp(host, port, username, password, from_email, recipient, subjec
         smtp.send_message(message)
 
 
+def _send_via_mailjet_api(api_key, secret_key, from_email, recipient, subject, html):
+    response = requests.post(
+        "https://api.mailjet.com/v3.1/send",
+        auth=(api_key, secret_key),
+        json={
+            "Messages": [{
+                "From": {"Email": from_email, "Name": settings.brevo_from_name},
+                "To": [{"Email": recipient}],
+                "Subject": subject,
+                "TextPart": "Please view this email in an HTML-capable email client.",
+                "HTMLPart": html,
+            }]
+        },
+        timeout=20,
+    )
+    response.raise_for_status()
+    result = response.json()
+    messages = result.get("Messages", [])
+    if not messages or messages[0].get("Status") != "success":
+        raise RuntimeError(f"Mailjet did not accept the email: {result}")
+
+
 def _send(db: Session, recipient: str, subject: str, html: str, email_type: str, request=None, user=None):
     subject = subject
     log = EmailLog(
@@ -38,17 +61,13 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
     db.flush()
     providers = [
         (
-            "Mailjet",
-            settings.mailjet_smtp_host,
-            settings.mailjet_smtp_port,
+            "Mailjet API",
             settings.mailjet_smtp_username,
             settings.mailjet_smtp_password,
             settings.mailjet_from_email,
         ),
         (
-            "Brevo",
-            settings.brevo_smtp_host,
-            settings.brevo_smtp_port,
+            "Brevo SMTP",
             settings.brevo_smtp_username,
             settings.brevo_smtp_password,
             settings.brevo_from_email,
@@ -56,21 +75,33 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
     ]
     configured_providers = []
     errors = []
-    for provider, host, port, username, password, from_email in providers:
+    for provider, username, password, from_email in providers:
         if username and password and from_email:
-            configured_providers.append((provider, host, port, username, password, from_email))
+            configured_providers.append((provider, username, password, from_email))
         elif username or password or from_email:
             errors.append(f"{provider} SMTP configuration is incomplete")
 
     if not configured_providers:
         log.status = "Failed"
-        log.error_message = "; ".join(errors) or "No SMTP providers are configured"
+        log.error_message = "; ".join(errors) or "No email providers are configured"
         db.commit()
         return False
 
-    for provider, host, port, username, password, from_email in configured_providers:
+    for provider, username, password, from_email in configured_providers:
         try:
-            _send_via_smtp(host, port, username, password, from_email, recipient, subject, html)
+            if provider == "Mailjet API":
+                _send_via_mailjet_api(username, password, from_email, recipient, subject, html)
+            else:
+                _send_via_smtp(
+                    settings.brevo_smtp_host,
+                    settings.brevo_smtp_port,
+                    username,
+                    password,
+                    from_email,
+                    recipient,
+                    subject,
+                    html,
+                )
             log.status = "Sent"
             if errors:
                 errors.append(f"Email sent via {provider}")
@@ -78,7 +109,7 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
             db.commit()
             return True
         except Exception as exc:
-            errors.append(f"{provider} SMTP failed: {exc}")
+            errors.append(f"{provider} failed: {exc}")
 
     log.status = "Failed"
     log.error_message = "; ".join(errors)
