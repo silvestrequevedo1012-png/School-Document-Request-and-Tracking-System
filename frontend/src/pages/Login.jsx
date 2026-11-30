@@ -19,9 +19,12 @@ export default function Login() {
   useEffect(() => {
     const token = new URLSearchParams(location.search).get('token')
     if (token) loginWithToken(token).then(authenticated => {
-      if (adminLogin && authenticated.role !== 'Administrator') {
+      const staffRole = ['Administrator', 'Registrar'].includes(authenticated.role)
+      if (adminLogin !== staffRole) {
         logout()
-        setError('This account does not have administrator access.')
+        setError(adminLogin
+          ? 'This account does not have staff access.'
+          : 'Staff accounts must sign in through the administration page.')
         return
       }
       const destination = authenticated.role === 'Administrator'
@@ -36,6 +39,7 @@ export default function Login() {
     if (!user) return
     if (adminLogin) {
       if (user.role === 'Administrator') navigate('/admin/users', { replace: true })
+      if (user.role === 'Registrar') navigate('/admin', { replace: true })
       return
     }
     if (user.role === 'Administrator') {
@@ -57,8 +61,11 @@ export default function Login() {
       const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login'
       const payload = mode === 'register' ? { full_name: fullName, email, password } : { email, password }
       const { data } = await api.post(endpoint, payload)
-      if (adminLogin && data.user.role !== 'Administrator') {
-        setError('This account does not have administrator access.')
+      const staffRole = ['Administrator', 'Registrar'].includes(data.user.role)
+      if (adminLogin !== staffRole) {
+        setError(adminLogin
+          ? 'This account does not have staff access.'
+          : 'Staff accounts must sign in through the administration page.')
         return
       }
       const authenticated = await loginWithToken(data.access_token)
@@ -92,8 +99,8 @@ export default function Login() {
         <div className="login-panel-inner">
           <div className="login-brandline"><img src="/nemsu-docs-mark.svg" alt="" /><span>NEMSU Docs</span></div>
           <div className="login-intro">
-            <h2>{adminLogin ? 'Administrator sign in' : mode === 'register' ? 'Create your account' : 'Welcome back!'}</h2>
-            <p>{adminLogin ? 'Sign in to the NEMSU Docs administration dashboard.' : mode === 'register' ? 'Register to start managing your document requests.' : 'Sign in to manage and track your document requests.'}</p>
+            <h2>{adminLogin ? 'Staff sign in' : mode === 'register' ? 'Create your account' : 'Welcome back!'}</h2>
+            <p>{adminLogin ? 'Sign in to the NEMSU Docs administration area.' : mode === 'register' ? 'Register to start managing your document requests.' : 'Sign in to manage and track your document requests.'}</p>
           </div>
 
           {error && <div className="alert error" role="alert">{error}</div>}
@@ -111,7 +118,7 @@ export default function Login() {
               {mode === 'register' ? 'Sign in' : 'Create a new account'}
             </button>
           </p></>}
-          {adminLogin && user && user.role !== 'Administrator' && <p className="login-account-switch">Signed in with a non-admin account. <button type="button" onClick={logout}>Sign out</button></p>}
+          {adminLogin && user && !['Administrator', 'Registrar'].includes(user.role) && <p className="login-account-switch">Signed in with a non-staff account. <button type="button" onClick={logout}>Sign out</button></p>}
         </div>
       </section>
     </section>

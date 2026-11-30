@@ -59,6 +59,7 @@ class StatusHistoryResponse(BaseModel):
     new_status: str
     reason: Optional[str] = None
     changed_by: Optional[int] = None
+    changed_by_name: Optional[str] = None
     changed_at: datetime
 
     model_config = {"from_attributes": True}

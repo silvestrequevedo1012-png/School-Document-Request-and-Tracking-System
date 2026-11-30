@@ -137,8 +137,27 @@ def request_detail(request_id: str, db: Session = Depends(get_db), user: User = 
     if user.role not in REQUEST_STAFF_ROLES and request.user_id != user.id:
         raise HTTPException(403, "You cannot view another user's request")
     history = db.query(StatusHistory).filter(StatusHistory.request_id == request.id).order_by(StatusHistory.changed_at.asc()).all()
+    actor_names = {}
+    if user.role in REQUEST_STAFF_ROLES:
+        actor_ids = {entry.changed_by for entry in history if entry.changed_by is not None}
+        if actor_ids:
+            actor_names = {
+                actor.id: actor.full_name
+                for actor in db.query(User).filter(User.id.in_(actor_ids)).all()
+            }
     result = serialize_request(db, request)
-    result["status_history"] = history
+    result["status_history"] = [
+        {
+            "id": entry.id,
+            "previous_status": entry.previous_status,
+            "new_status": entry.new_status,
+            "reason": entry.reason,
+            "changed_by": entry.changed_by,
+            "changed_by_name": actor_names.get(entry.changed_by),
+            "changed_at": entry.changed_at,
+        }
+        for entry in history
+    ]
     return result
 
 

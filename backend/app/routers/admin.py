@@ -14,7 +14,7 @@ from ..schemas.request import RejectRequest, ReleaseDateUpdate
 from ..schemas.admin import TestEmailRequest, UserRoleUpdate
 from ..schemas.auth import RegisterRequest
 from ..schemas.user import UserResponse
-from ..utils.security import hash_password, require_admin, require_registrar
+from ..utils.security import hash_password, require_admin, require_registrar, require_request_staff
 from ..services.request_service import change_status
 from ..services.notification_service import create_notification
 from ..services.email_service import (
@@ -54,7 +54,7 @@ def get_request(db, request_id):
 
 @router.get("/requests")
 def admin_requests(status: str = "All", document: str = "All", search: str = "", page: int = 1, page_size: int = 10,
-                   db: Session = Depends(get_db), admin: User = Depends(require_registrar)):
+                   db: Session = Depends(get_db), admin: User = Depends(require_request_staff)):
     query = db.query(DocumentRequest)
     if status != "All":
         query = query.filter(DocumentRequest.status == status)

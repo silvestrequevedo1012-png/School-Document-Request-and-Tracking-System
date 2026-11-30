@@ -42,11 +42,11 @@ export default function App() {
     <Route path="/requests" element={protectedPage(<RequestHistory />, users)} />
     <Route path="/requests/new" element={protectedPage(<NewRequest />, users)} />
     <Route path="/requests/:requestId" element={protectedPage(<RequestDetails />, users)} />
-    <Route path="/notifications" element={protectedPage(<Notifications />, users)} />
+    <Route path="/notifications" element={protectedPage(<Notifications />)} />
     <Route path="/profile" element={protectedPage(<Profile />)} />
     <Route path="/admin" element={protectedPage(<AdminDashboard />, ['Registrar'])} />
-    <Route path="/admin/requests" element={protectedPage(<AdminRequests />, ['Registrar'])} />
-    <Route path="/admin/requests/:requestId" element={protectedPage(<AdminRequestDetails />, ['Registrar'])} />
+    <Route path="/admin/requests" element={protectedPage(<AdminRequests />, ['Registrar', 'Administrator'])} />
+    <Route path="/admin/requests/:requestId" element={protectedPage(<AdminRequestDetails />, ['Registrar', 'Administrator'])} />
     <Route path="/admin/users" element={protectedPage(<AdminUsers />, administrators)} />
     <Route path="/admin/email" element={protectedPage(<AdminEmail />, administrators)} />
     <Route path="/admin/audit-logs" element={protectedPage(<AdminAuditLogs />, administrators)} />

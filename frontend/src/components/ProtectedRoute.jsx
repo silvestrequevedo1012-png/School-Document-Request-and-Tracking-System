@@ -1,11 +1,12 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import LoadingSpinner from './LoadingSpinner'
 
 export default function ProtectedRoute({ children, allowedRoles, allowIncompleteProfile = false }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) return <LoadingSpinner />
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return <Navigate to={location.pathname.startsWith('/admin') ? '/admin/login' : '/login'} replace />
   const home = user.role === 'User'
     ? '/dashboard'
     : user.role === 'Registrar'
