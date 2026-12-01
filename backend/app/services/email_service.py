@@ -1,5 +1,3 @@
-import smtplib
-from email.message import EmailMessage
 from datetime import date
 
 import requests
@@ -11,18 +9,25 @@ from ..models.document_request import DocumentRequest
 from ..models.email_log import EmailLog
 
 
-def _send_via_smtp(host, port, username, password, from_email, recipient, subject, html):
-    message = EmailMessage()
-    message["Subject"] = subject
-    message["From"] = f"{settings.brevo_from_name} <{from_email}>"
-    message["To"] = recipient
-    message.set_content("Please view this email in an HTML-capable email client.")
-    message.add_alternative(html, subtype="html")
-    with smtplib.SMTP(host, port, timeout=20) as smtp:
-        smtp.ehlo()
-        smtp.starttls()
-        smtp.login(username, password)
-        smtp.send_message(message)
+def _send_via_brevo_api(api_key, from_email, recipient, subject, html):
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"api-key": api_key},
+        json={
+            "sender": {"email": from_email, "name": settings.brevo_from_name},
+            "to": [{"email": recipient}],
+            "subject": subject,
+            "textContent": "Please view this email in an HTML-capable email client.",
+            "htmlContent": html,
+        },
+        timeout=20,
+    )
+    if response.status_code in (401, 403):
+        raise RuntimeError(
+            f"Brevo API authentication failed (HTTP {response.status_code}). "
+            "Verify BREVO_API_KEY and check Brevo's authorized IP settings."
+        )
+    response.raise_for_status()
 
 
 def _send_via_mailjet_api(api_key, secret_key, from_email, recipient, subject, html):
@@ -66,9 +71,9 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
     db.flush()
     providers = [
         (
-            "Brevo SMTP",
-            settings.brevo_smtp_username,
-            settings.brevo_smtp_password,
+            "Brevo API",
+            settings.brevo_api_key,
+            "",
             settings.brevo_from_email,
         ),
         (
@@ -80,11 +85,14 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
     ]
     configured_providers = []
     errors = []
-    for provider, username, password, from_email in providers:
-        if username and password and from_email:
-            configured_providers.append((provider, username, password, from_email))
-        elif username or password or from_email:
-            errors.append(f"{provider} SMTP configuration is incomplete")
+    for provider, api_key, secret_key, from_email in providers:
+        required_values = (api_key, from_email)
+        if provider == "Mailjet API":
+            required_values = (api_key, secret_key, from_email)
+        if all(required_values):
+            configured_providers.append((provider, api_key, secret_key, from_email))
+        elif any(required_values):
+            errors.append(f"{provider} configuration is incomplete")
 
     if not configured_providers:
         log.status = "Failed"
@@ -92,21 +100,12 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
         db.commit()
         return False
 
-    for provider, username, password, from_email in configured_providers:
+    for provider, api_key, secret_key, from_email in configured_providers:
         try:
-            if provider == "Mailjet API":
-                _send_via_mailjet_api(username, password, from_email, recipient, subject, html)
+            if provider == "Brevo API":
+                _send_via_brevo_api(api_key, from_email, recipient, subject, html)
             else:
-                _send_via_smtp(
-                    settings.brevo_smtp_host,
-                    settings.brevo_smtp_port,
-                    username,
-                    password,
-                    from_email,
-                    recipient,
-                    subject,
-                    html,
-                )
+                _send_via_mailjet_api(api_key, secret_key, from_email, recipient, subject, html)
             log.status = "Sent"
             if errors:
                 errors.append(f"Email sent via {provider}")

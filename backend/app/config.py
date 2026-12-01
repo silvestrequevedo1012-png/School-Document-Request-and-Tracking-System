@@ -16,10 +16,7 @@ class Settings(BaseSettings):
     mailjet_smtp_username: str = ""
     mailjet_smtp_password: str = ""
     mailjet_from_email: str = ""
-    brevo_smtp_host: str = "smtp-relay.brevo.com"
-    brevo_smtp_port: int = 587
-    brevo_smtp_username: str = ""
-    brevo_smtp_password: str = ""
+    brevo_api_key: str = ""
     brevo_from_email: str = ""
     brevo_from_name: str = "School Document Request System"
     frontend_url: str = "http://localhost:5173"
