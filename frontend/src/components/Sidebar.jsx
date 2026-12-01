@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -16,9 +17,22 @@ function SidebarIcon({ name }) {
   return <span className="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{paths[name]}</svg></span>
 }
 
-export default function Sidebar() {
+export default function Sidebar({ mobileOpen = false, onClose = () => {} }) {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  useEffect(() => {
+    if (!mobileOpen) return
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') onClose()
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [mobileOpen, onClose])
   const userLinks = [
     ['/dashboard', 'Dashboard', 'Home', 'dashboard'], ['/requests', 'Requests', 'Requests', 'requests'], ['/requests/new', 'New Request', 'New', 'new']
   ]
@@ -40,13 +54,16 @@ export default function Sidebar() {
     end={path !== '/requests' && path !== '/admin/requests'}
     className={({ isActive }) => isActive && !(path === '/requests' && pathname === '/requests/new') ? 'active' : undefined}
     aria-label={label}
+    onClick={onClose}
   >
     <SidebarIcon name={icon} />
     <span className="sidebar-desktop-label">{label}</span>
     <span className="sidebar-mobile-label">{compact}</span>
   </NavLink>
   return (
-    <aside className="sidebar" aria-label="Main navigation">
+    <>
+      <button className={`mobile-sidebar-backdrop${mobileOpen ? ' open' : ''}`} type="button" aria-label="Close navigation menu" tabIndex={mobileOpen ? 0 : -1} onClick={onClose} />
+      <aside className={`sidebar${mobileOpen ? ' mobile-open' : ''}`} id="primary-sidebar" aria-label="Main navigation">
       <nav className="sidebar-primary">
         {user?.role === 'User' && <><div className="sidebar-section-label">Workspace</div>{userLinks.map(link)}</>}
         {user?.role === 'Registrar' && <><div className="sidebar-section-label">Request Management</div>{registrar.map(link)}</>}
@@ -55,12 +72,13 @@ export default function Sidebar() {
       <nav className="sidebar-account" aria-label="Account">
         <div className="sidebar-section-label">Account</div>
         {accountLinks.map(link)}
-        <button className="sidebar-signout" type="button" onClick={logout}>
+        <button className="sidebar-signout" type="button" onClick={() => { onClose(); logout() }}>
           <SidebarIcon name="logout" />
           <span className="sidebar-desktop-label">Sign out</span>
           <span className="sidebar-mobile-label">Sign out</span>
         </button>
       </nav>
-    </aside>
+      </aside>
+    </>
   )
 }

@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import NotificationDropdown from './NotificationDropdown'
 import { useAuth } from '../context/AuthContext'
 
-export default function Navbar({ darkMode, onToggleDarkMode }) {
+export default function Navbar({ darkMode, onToggleDarkMode, mobileMenuOpen, onMenuToggle }) {
   const { user } = useAuth()
   const { pathname } = useLocation()
   const home = user?.role === 'Administrator'
@@ -28,6 +28,11 @@ export default function Navbar({ darkMode, onToggleDarkMode }) {
     : 'Workspace')
   return (
     <header className="navbar">
+      <button className="mobile-menu-toggle" type="button" onClick={onMenuToggle} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileMenuOpen} aria-controls="primary-sidebar">
+        {mobileMenuOpen
+          ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>}
+      </button>
       <Link className="brand" to={home}><img className="brand-logo" src="/nemsu-docs-mark.svg" alt="" /><span>NEMSU Docs</span></Link>
       <div className="navbar-breadcrumb" aria-label="Breadcrumb">
         <span>Workspace</span>

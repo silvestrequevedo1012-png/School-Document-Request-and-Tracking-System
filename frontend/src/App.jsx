@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
@@ -22,7 +22,9 @@ import { useAuth } from './context/AuthContext'
 const THEME_STORAGE_KEY = 'nemsu-docs-theme'
 
 function AppShell({ children, darkMode, onToggleDarkMode }) {
-  return <div className={`app-shell${darkMode ? ' dark-mode' : ''}`}><Navbar darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} /><div className="app-layout"><Sidebar /><main className="main-content">{children}</main></div></div>
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), [])
+  return <div className={`app-shell${darkMode ? ' dark-mode' : ''}`}><Navbar darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} mobileMenuOpen={mobileMenuOpen} onMenuToggle={() => setMobileMenuOpen(open => !open)} /><div className="app-layout"><Sidebar mobileOpen={mobileMenuOpen} onClose={closeMobileMenu} /><main className="main-content">{children}</main></div></div>
 }
 
 function RoleHome() {
