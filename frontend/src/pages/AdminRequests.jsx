@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../services/api'
+import DashboardCard from '../components/DashboardCard'
 import RequestTable from '../components/RequestTable'
 import SearchBar from '../components/SearchBar'
 import Pagination from '../components/Pagination'
