@@ -66,16 +66,16 @@ def _send(db: Session, recipient: str, subject: str, html: str, email_type: str,
     db.flush()
     providers = [
         (
-            "Mailjet API",
-            settings.mailjet_smtp_username,
-            settings.mailjet_smtp_password,
-            settings.mailjet_from_email,
-        ),
-        (
             "Brevo SMTP",
             settings.brevo_smtp_username,
             settings.brevo_smtp_password,
             settings.brevo_from_email,
+        ),
+        (
+            "Mailjet API",
+            settings.mailjet_smtp_username,
+            settings.mailjet_smtp_password,
+            settings.mailjet_from_email,
         ),
     ]
     configured_providers = []

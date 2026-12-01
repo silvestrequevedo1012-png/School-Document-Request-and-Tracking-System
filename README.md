@@ -48,7 +48,7 @@ The system has three roles: **Administrator** (full access, including creating r
 
 ## Email delivery
 
-Configure both providers in `.env` (or your hosting provider's environment settings) for failover. Mailjet uses its Send API over HTTPS (port 443); set `MAILJET_SMTP_USERNAME` to your Mailjet API key, `MAILJET_SMTP_PASSWORD` to the matching secret key, and `MAILJET_FROM_EMAIL` to a sender verified in Mailjet. The `MAILJET_SMTP_*` credential names are retained for deployment compatibility. If Mailjet returns HTTP 401, replace both values with the matching API key and secret from the same Mailjet account, then redeploy; do not use your Mailjet account login password. Brevo fallback uses `smtp-relay.brevo.com:587`, its SMTP login and SMTP key, and `BREVO_FROM_EMAIL` as a sender verified in Brevo. Gmail SMTP is not used.
+Configure both providers in `.env` (or your hosting provider's environment settings) for failover. Brevo SMTP is tried first at `smtp-relay.brevo.com:587`; set `BREVO_SMTP_USERNAME` to your Brevo SMTP login, `BREVO_SMTP_PASSWORD` to the SMTP key, and `BREVO_FROM_EMAIL` to a sender verified in Brevo. Mailjet is the fallback and uses its Send API over HTTPS (port 443); set `MAILJET_SMTP_USERNAME` to your Mailjet API key, `MAILJET_SMTP_PASSWORD` to the matching secret key, and `MAILJET_FROM_EMAIL` to a sender verified in Mailjet. The `MAILJET_SMTP_*` credential names are retained for deployment compatibility. Gmail SMTP is not used.
 
 ## Testing
 

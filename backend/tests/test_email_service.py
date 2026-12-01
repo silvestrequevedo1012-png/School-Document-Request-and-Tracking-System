@@ -70,41 +70,10 @@ def configure_providers(monkeypatch, *, mailjet=True, brevo=True):
     monkeypatch.setattr(email_service.smtplib, "SMTP", FakeSMTP)
 
 
-def test_mailjet_api_is_tried_before_brevo(monkeypatch):
+def test_brevo_smtp_is_tried_before_mailjet(monkeypatch):
     configure_providers(monkeypatch)
-    response = Mock()
-    response.json.return_value = {"Messages": [{"Status": "success"}]}
-    monkeypatch.setattr(email_service.requests, "post", Mock(return_value=response))
-    db = FakeDatabase()
-
-    sent = email_service._send(db, "student@example.com", "Subject", "<p>Body</p>", "Test")
-
-    assert sent is True
-    email_service.requests.post.assert_called_once_with(
-        "https://api.mailjet.com/v3.1/send",
-        auth=("mailjet-user", "mailjet-password"),
-        json={
-            "Messages": [{
-                "From": {"Email": "mailjet@example.com", "Name": "School Document Request System"},
-                "To": [{"Email": "student@example.com"}],
-                "Subject": "Subject",
-                "TextPart": "Please view this email in an HTML-capable email client.",
-                "HTMLPart": "<p>Body</p>",
-            }]
-        },
-        timeout=20,
-    )
-    assert FakeSMTP.attempts == []
-    assert db.item.status == "Sent"
-
-
-def test_brevo_is_used_when_mailjet_api_fails(monkeypatch):
-    configure_providers(monkeypatch)
-    monkeypatch.setattr(
-        email_service.requests,
-        "post",
-        Mock(side_effect=email_service.requests.Timeout("timed out")),
-    )
+    mailjet_post = Mock()
+    monkeypatch.setattr(email_service.requests, "post", mailjet_post)
     db = FakeDatabase()
 
     sent = email_service._send(db, "student@example.com", "Subject", "<p>Body</p>", "Test")
@@ -112,9 +81,27 @@ def test_brevo_is_used_when_mailjet_api_fails(monkeypatch):
     assert sent is True
     assert FakeSMTP.attempts == ["brevo-user"]
     assert FakeSMTP.sent_from == ["School Document Request System <brevo@example.com>"]
+    mailjet_post.assert_not_called()
     assert db.item.status == "Sent"
-    assert "Mailjet API failed: timed out" in db.item.error_message
-    assert "Email sent via Brevo" in db.item.error_message
+
+
+def test_mailjet_is_used_when_brevo_smtp_fails(monkeypatch):
+    configure_providers(monkeypatch)
+    FakeSMTP.fail_username = "brevo-user"
+    response = Mock()
+    response.json.return_value = {"Messages": [{"Status": "success"}]}
+    mailjet_post = Mock(return_value=response)
+    monkeypatch.setattr(email_service.requests, "post", mailjet_post)
+    db = FakeDatabase()
+
+    sent = email_service._send(db, "student@example.com", "Subject", "<p>Body</p>", "Test")
+
+    assert sent is True
+    assert FakeSMTP.attempts == ["brevo-user"]
+    mailjet_post.assert_called_once()
+    assert db.item.status == "Sent"
+    assert "Brevo SMTP failed:" in db.item.error_message
+    assert "Email sent via Mailjet API" in db.item.error_message
 
 
 def test_mailjet_unauthorized_error_explains_which_credentials_to_check(monkeypatch):
