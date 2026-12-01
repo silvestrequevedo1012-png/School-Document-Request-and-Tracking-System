@@ -1491,3 +1491,405 @@ button:disabled {
     transition-duration: .01ms !important;
   }
 }
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 550;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: #bfdbfe;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.app-shell.dark-mode {
+  color-scheme: dark;
+  --ink: #e2e8f0;
+  --ink-soft: #cbd5e1;
+  --muted: #94a3b8;
+  --line: #334155;
+  --surface: #111827;
+  --canvas: #0b1220;
+  --blue: #93c5fd;
+  --blue-hover: #1e40af;
+  --blue-soft: #172554;
+  --shadow-flat: 0 1px 2px rgb(0 0 0 / 24%);
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .navbar,
+.app-shell.dark-mode .sidebar,
+.app-shell.dark-mode .panel,
+.app-shell.dark-mode .profile-card,
+.app-shell.dark-mode .dashboard-card,
+.app-shell.dark-mode .table-wrap,
+.app-shell.dark-mode .notification-menu,
+.app-shell.dark-mode .modal {
+  border-color: var(--line);
+  background: #111827;
+  color: var(--ink);
+  box-shadow: var(--shadow-flat);
+}
+
+.app-shell.dark-mode .navbar {
+  border-bottom-color: #1e293b;
+}
+
+.app-shell.dark-mode .brand,
+.app-shell.dark-mode .navbar-breadcrumb [aria-current="page"],
+.app-shell.dark-mode .section-heading h2,
+.app-shell.dark-mode .panel h2,
+.app-shell.dark-mode .page-heading h1,
+.app-shell.dark-mode .table-wrap td strong,
+.app-shell.dark-mode .notification-menu h2,
+.app-shell.dark-mode .modal h2 {
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .navbar-breadcrumb,
+.app-shell.dark-mode .page-heading .heading-caption,
+.app-shell.dark-mode .eyebrow,
+.app-shell.dark-mode .sidebar-section-label,
+.app-shell.dark-mode .sidebar-label {
+  color: var(--muted);
+}
+
+.app-shell.dark-mode .app-layout,
+.app-shell.dark-mode .main-content {
+  background: var(--canvas);
+}
+
+.app-shell.dark-mode .sidebar {
+  border-right-color: var(--line);
+}
+
+.app-shell.dark-mode .sidebar a,
+.app-shell.dark-mode .sidebar-signout {
+  color: #cbd5e1;
+}
+
+.app-shell.dark-mode .sidebar a:hover {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+.app-shell.dark-mode .sidebar-signout:hover {
+  background: #3f171b;
+  color: #fca5a5;
+}
+
+.app-shell.dark-mode .sidebar a.active {
+  border-color: #1e3a8a;
+  background: #172554;
+  color: #bfdbfe;
+}
+
+.app-shell.dark-mode .sidebar-icon,
+.app-shell.dark-mode .sidebar a.active .sidebar-icon,
+.app-shell.dark-mode .sidebar-signout .sidebar-icon {
+  background: transparent;
+  color: inherit;
+}
+
+.app-shell.dark-mode .sidebar-account {
+  border-top-color: var(--line);
+}
+
+.app-shell.dark-mode .nav-user {
+  border-color: var(--line);
+  background: #111827;
+}
+
+.app-shell.dark-mode .nav-user-name {
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .avatar-button {
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+
+.app-shell.dark-mode .bell-button {
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .bell-button:hover,
+.app-shell.dark-mode .theme-toggle {
+  border-color: var(--line);
+  background: #1e293b;
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .theme-toggle:hover {
+  border-color: #3b82f6;
+  background: #172554;
+  color: #bfdbfe;
+}
+
+.app-shell.dark-mode .notification-menu div {
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .notification-menu div.unread,
+.app-shell.dark-mode .notification-row.unread {
+  background: #172554;
+}
+
+.app-shell.dark-mode .notification-menu div p,
+.app-shell.dark-mode .notification-row p {
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .notification-menu > a,
+.app-shell.dark-mode .subtle-link {
+  color: #93c5fd;
+}
+
+.app-shell.dark-mode .dashboard-card span,
+.app-shell.dark-mode .dashboard-card strong {
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .dashboard-card.green strong { color: #6ee7b7; }
+.app-shell.dark-mode .dashboard-card.amber strong { color: #fcd34d; }
+.app-shell.dark-mode .dashboard-card.blue strong { color: #93c5fd; }
+.app-shell.dark-mode .dashboard-card.cyan strong { color: #67e8f9; }
+.app-shell.dark-mode .dashboard-card.navy strong { color: #e2e8f0; }
+
+.app-shell.dark-mode .form-grid label,
+.app-shell.dark-mode .profile-completion-form label,
+.app-shell.dark-mode .test-email,
+.app-shell.dark-mode .modal label {
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .history-tools select,
+.app-shell.dark-mode .filter-bar select,
+.app-shell.dark-mode .filter-bar input[type="date"],
+.app-shell.dark-mode .table-wrap select,
+.app-shell.dark-mode .search-bar input,
+.app-shell.dark-mode .test-email input,
+.app-shell.dark-mode .dsa-grid input,
+.app-shell.dark-mode .dsa-grid select,
+.app-shell.dark-mode .form-grid input,
+.app-shell.dark-mode .form-grid select,
+.app-shell.dark-mode .form-grid textarea,
+.app-shell.dark-mode .modal input,
+.app-shell.dark-mode .modal select,
+.app-shell.dark-mode .profile-completion-form input,
+.app-shell.dark-mode .profile-completion-form select,
+.app-shell.dark-mode .profile-completion-form textarea {
+  border-color: #475569;
+  background: #0f172a;
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .search-bar input::placeholder,
+.app-shell.dark-mode input::placeholder,
+.app-shell.dark-mode textarea::placeholder {
+  color: #94a3b8;
+}
+
+.app-shell.dark-mode .quick-filter {
+  color: #cbd5e1;
+}
+
+.app-shell.dark-mode .quick-filter:hover {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+
+.app-shell.dark-mode .quick-filter.active {
+  border-color: #1e3a8a;
+  background: #172554;
+  color: #bfdbfe;
+}
+
+.app-shell.dark-mode .table-wrap th {
+  background: #172033;
+  color: #94a3b8;
+}
+
+.app-shell.dark-mode .table-wrap td {
+  border-bottom-color: #263449;
+  color: #cbd5e1;
+}
+
+.app-shell.dark-mode .table-wrap tbody tr:hover {
+  background: #172033;
+}
+
+.app-shell.dark-mode .link-button {
+  color: #93c5fd;
+}
+
+.app-shell.dark-mode .link-button:hover {
+  border-color: #1e3a8a;
+  background: #172554;
+}
+
+.app-shell.dark-mode .status-pending { border-color: #854d0e; background: #422006; color: #fde68a; }
+.app-shell.dark-mode .status-processing { border-color: #1e40af; background: #172554; color: #bfdbfe; }
+.app-shell.dark-mode .status-on-hold { border-color: #9a3412; background: #431407; color: #fed7aa; }
+.app-shell.dark-mode .status-ready-for-claim { border-color: #155e75; background: #083344; color: #a5f3fc; }
+.app-shell.dark-mode .status-released { border-color: #065f46; background: #022c22; color: #a7f3d0; }
+.app-shell.dark-mode .status-cancelled,
+.app-shell.dark-mode .status-rejected { border-color: #991b1b; background: #450a0a; color: #fecaca; }
+
+.app-shell.dark-mode .account-state.active { background: #022c22; color: #a7f3d0; }
+.app-shell.dark-mode .account-state.inactive { background: #450a0a; color: #fecaca; }
+.app-shell.dark-mode .account-state.pending { background: #422006; color: #fde68a; }
+
+.app-shell.dark-mode .secondary-button {
+  border-color: #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+.app-shell.dark-mode .secondary-button:hover:not(:disabled) {
+  background: #334155;
+}
+
+.app-shell.dark-mode .danger-button {
+  border-color: #7f1d1d;
+  background: #1f1115;
+  color: #fca5a5;
+}
+
+.app-shell.dark-mode .danger-button:hover:not(:disabled) {
+  background: #3f171b;
+}
+
+.app-shell.dark-mode .details dt,
+.app-shell.dark-mode .details dd,
+.app-shell.dark-mode .profile-card dt,
+.app-shell.dark-mode .profile-card dd,
+.app-shell.dark-mode .profile-details dt,
+.app-shell.dark-mode .profile-details dd {
+  border-bottom-color: #263449;
+}
+
+.app-shell.dark-mode .details dd,
+.app-shell.dark-mode .profile-card dd,
+.app-shell.dark-mode .profile-details dd,
+.app-shell.dark-mode .timeline-item strong,
+.app-shell.dark-mode .timeline-item p {
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .profile-summary {
+  background: #172554;
+}
+
+.app-shell.dark-mode .profile-summary h2,
+.app-shell.dark-mode .profile-summary p {
+  color: #e2e8f0;
+}
+
+.app-shell.dark-mode .profile-avatar-fallback {
+  background: #1e293b;
+  color: #bfdbfe;
+}
+
+.app-shell.dark-mode .profile-role {
+  border-color: #1e40af;
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+
+.app-shell.dark-mode .notification-row {
+  border-bottom-color: #263449;
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .notification-row:hover {
+  background: #172033;
+}
+
+.app-shell.dark-mode .empty-state,
+.app-shell.dark-mode .field-hint,
+.app-shell.dark-mode .form-actions span,
+.app-shell.dark-mode .result-count {
+  color: var(--muted);
+}
+
+.app-shell.dark-mode .alert {
+  border-color: #334155;
+  background: #172033;
+  color: #cbd5e1;
+}
+
+.app-shell.dark-mode .alert.error {
+  border-color: #7f1d1d;
+  background: #2a1218;
+  color: #fecaca;
+}
+
+.app-shell.dark-mode .alert.success {
+  border-color: #065f46;
+  background: #052e25;
+  color: #a7f3d0;
+}
+
+.app-shell.dark-mode .pagination button {
+  border-color: #475569;
+  background: #111827;
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .pagination button:hover:not(:disabled) {
+  background: #172554;
+  color: #bfdbfe;
+}
+
+.app-shell.dark-mode .loading-spinner::before {
+  border-color: #334155;
+  border-top-color: #60a5fa;
+}
+
+@media (max-width: 700px) {
+  .theme-toggle {
+    width: 34px;
+    min-width: 34px;
+    padding: 7px;
+  }
+
+  .theme-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
@@ -18,8 +19,10 @@ import AdminEmail from './pages/AdminEmail'
 import AdminAuditLogs from './pages/AdminAuditLogs'
 import { useAuth } from './context/AuthContext'
 
-function AppShell({ children }) {
-  return <><Navbar /><div className="app-layout"><Sidebar /><main className="main-content">{children}</main></div></>
+const THEME_STORAGE_KEY = 'nemsu-docs-theme'
+
+function AppShell({ children, darkMode, onToggleDarkMode }) {
+  return <div className={`app-shell${darkMode ? ' dark-mode' : ''}`}><Navbar darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} /><div className="app-layout"><Sidebar /><main className="main-content">{children}</main></div></div>
 }
 
 function RoleHome() {
@@ -31,7 +34,13 @@ function RoleHome() {
 }
 
 export default function App() {
-  const protectedPage = (page, allowedRoles, allowIncompleteProfile = false) => <ProtectedRoute allowedRoles={allowedRoles} allowIncompleteProfile={allowIncompleteProfile}><AppShell>{page}</AppShell></ProtectedRoute>
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
+  const toggleDarkMode = () => setDarkMode(current => {
+    const next = !current
+    localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light')
+    return next
+  })
+  const protectedPage = (page, allowedRoles, allowIncompleteProfile = false) => <ProtectedRoute allowedRoles={allowedRoles} allowIncompleteProfile={allowIncompleteProfile}><AppShell darkMode={darkMode} onToggleDarkMode={toggleDarkMode}>{page}</AppShell></ProtectedRoute>
   const users = ['User']
   const administrators = ['Administrator']
   return <Routes>
