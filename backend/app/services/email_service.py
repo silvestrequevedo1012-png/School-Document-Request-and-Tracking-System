@@ -40,6 +40,11 @@ def _send_via_mailjet_api(api_key, secret_key, from_email, recipient, subject, h
         },
         timeout=20,
     )
+    if response.status_code == 401:
+        raise RuntimeError(
+            "Mailjet authentication failed (HTTP 401). Verify MAILJET_SMTP_USERNAME "
+            "is the Mailjet API key and MAILJET_SMTP_PASSWORD is its matching secret key."
+        )
     response.raise_for_status()
     result = response.json()
     messages = result.get("Messages", [])

@@ -117,6 +117,20 @@ def test_brevo_is_used_when_mailjet_api_fails(monkeypatch):
     assert "Email sent via Brevo" in db.item.error_message
 
 
+def test_mailjet_unauthorized_error_explains_which_credentials_to_check(monkeypatch):
+    configure_providers(monkeypatch, brevo=False)
+    response = Mock(status_code=401)
+    monkeypatch.setattr(email_service.requests, "post", Mock(return_value=response))
+    db = FakeDatabase()
+
+    sent = email_service._send(db, "student@example.com", "Subject", "<p>Body</p>", "Test")
+
+    assert sent is False
+    assert "Mailjet authentication failed (HTTP 401)" in db.item.error_message
+    assert "MAILJET_SMTP_USERNAME" in db.item.error_message
+    assert "MAILJET_SMTP_PASSWORD" in db.item.error_message
+
+
 def test_send_fails_when_no_provider_is_configured(monkeypatch):
     configure_providers(monkeypatch, mailjet=False, brevo=False)
     db = FakeDatabase()
