@@ -22,9 +22,10 @@ export default function NotificationDropdown() {
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [open])
+  const unreadCount = data.unread_count || 0
   return (
     <div className="notification-wrap" ref={menuRef}>
-      <button className="bell-button" aria-label="Notifications" aria-expanded={open} onClick={() => setOpen(!open)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>{data.unread_count > 0 && <b>{data.unread_count}</b>}</button>
+      <button className="bell-button" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} aria-expanded={open} onClick={() => setOpen(!open)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>{unreadCount > 0 && <b aria-hidden="true" />}</button>
       {open && <div className="notification-menu" role="dialog" aria-label="Recent notifications">
         <h2>Notifications</h2>
         {data.items.length
