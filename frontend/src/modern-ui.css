@@ -726,8 +726,9 @@ button:disabled {
 }
 
 .details-grid {
-  align-items: start;
-  gap: 16px;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  gap: 20px;
 }
 
 .details-grid > .panel {
