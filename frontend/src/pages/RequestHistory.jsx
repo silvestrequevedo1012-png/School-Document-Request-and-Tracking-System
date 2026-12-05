@@ -19,8 +19,8 @@ export default function RequestHistory() {
   }, [filters, page])
   const quickFilters = ['All', 'Pending', 'Processing', 'Released']
   return <>
-    <div className="page-heading"><div><p className="eyebrow">Your Records</p><h1>Request History</h1><p className="heading-caption">Review your submissions and follow each request’s progress.</p></div></div>
-    <div className="panel">
+    <div className="page-heading request-history-heading"><div><p className="eyebrow">Your Records</p><h1>Request History</h1><p className="heading-caption">Review your submissions and follow each request’s progress.</p></div></div>
+    <div className="panel request-history-panel">
       <div className="quick-filters" role="group" aria-label="Quick filter request history">
         {quickFilters.map(value => <button key={value} type="button" className={filters.status === value ? 'quick-filter active' : 'quick-filter'} aria-pressed={filters.status === value} onClick={() => { setFilters({ ...filters, status: value }); setPage(1) }}>{value}</button>)}
       </div>
