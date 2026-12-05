@@ -1723,35 +1723,14 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-.app-shell.dark-mode .notification-list {
-  border-color: #dfe6e1;
-  background: #fff;
-}
-
-.app-shell.dark-mode .notification-row {
-  border-bottom-color: #edf2f7;
-  background: #fff;
-  color: #14243b;
-}
-
-.app-shell.dark-mode .notification-row:hover {
-  background: #f7fafd;
-}
-
-.app-shell.dark-mode .notification-row.unread {
-  background: #f8fbff;
-}
-
-.app-shell.dark-mode .notification-row strong,
-.app-shell.dark-mode .notification-row p,
-.app-shell.dark-mode .notification-row small {
-  color: #40516a;
+.app-shell.dark-mode .notification-row strong {
+  color: var(--ink);
 }
 
 .app-shell.dark-mode .notification-row:not(.unread) strong,
 .app-shell.dark-mode .notification-row:not(.unread) p,
 .app-shell.dark-mode .notification-row:not(.unread) small {
-  color: #b8c1ce;
+  color: #94a3b8;
 }
 
 .app-shell.dark-mode .notification-menu > a,
