@@ -2168,8 +2168,8 @@ button:disabled {
   --ink: #202b26;
   --ink-soft: #53635b;
   --muted: #7c8982;
-  --blue: #287454;
-  --blue-soft: #edf5f0;
+  --blue: #2468a3;
+  --blue-soft: #edf4fa;
   --shadow: 0 2px 8px rgb(24 48 36 / 4%);
   min-height: 100vh;
   background-color: var(--canvas);
@@ -2205,16 +2205,16 @@ button:disabled {
 }
 
 .sidebar a.active {
-  border-color: #d9e9df;
-  background: #edf5f0;
+  border-color: #d6e5f2;
+  background: #edf4fa;
   box-shadow: none;
-  color: #246748;
+  color: #205b8e;
 }
 
 .sidebar a.active .sidebar-icon {
-  border-color: #d9e9df;
+  border-color: #d6e5f2;
   background: #fff;
-  color: #287454;
+  color: #2468a3;
 }
 
 .page-heading {
@@ -2227,7 +2227,7 @@ button:disabled {
 }
 
 .eyebrow {
-  color: #287454;
+  color: #2468a3;
 }
 
 .panel,
@@ -2275,12 +2275,12 @@ button:disabled {
 }
 
 .primary-button {
-  background: #287454;
+  background: #2468a3;
   box-shadow: none;
 }
 
 .primary-button:hover:not(:disabled) {
-  background: #205d43;
+  background: #1d5688;
   box-shadow: none;
 }
 
@@ -2314,8 +2314,8 @@ button:disabled {
   --ink: #e5ebe7;
   --ink-soft: #c1ccc5;
   --muted: #96a49b;
-  --blue: #8fc8a7;
-  --blue-soft: #202d25;
+  --blue: #91c5f2;
+  --blue-soft: #1d2b39;
   --shadow: 0 2px 8px rgb(0 0 0 / 14%);
   background-color: var(--canvas);
   background-image: radial-gradient(#597064 0.55px, transparent 0.55px);
@@ -2343,21 +2343,21 @@ button:disabled {
 
 .app-shell.dark-mode .sidebar a:hover,
 .app-shell.dark-mode .sidebar a.active {
-  border-color: #34483a;
-  background: #202d25;
-  color: #a9dbba;
+  border-color: #30475b;
+  background: #1d2b39;
+  color: #a9d5f8;
 }
 
 .app-shell.dark-mode .sidebar a.active .sidebar-icon {
-  border-color: #3c5745;
-  background: #25362b;
-  color: #a9dbba;
+  border-color: #39556d;
+  background: #24384a;
+  color: #a9d5f8;
 }
 
 .app-shell.dark-mode .eyebrow,
 .app-shell.dark-mode .subtle-link,
 .app-shell.dark-mode .link-button {
-  color: #9bd2af;
+  color: #9bcdf5;
 }
 
 .app-shell.dark-mode .table-wrap th {
@@ -2374,11 +2374,11 @@ button:disabled {
 .app-shell.dark-mode .notification-row:hover,
 .app-shell.dark-mode .notification-row.unread,
 .app-shell.dark-mode .notification-menu div.unread {
-  background: #202d25;
+  background: #1d2b39;
 }
 
 .app-shell.dark-mode .primary-button {
-  background: #347c56;
+  background: #286b9e;
   color: #fff;
 }
 
