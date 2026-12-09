@@ -63,7 +63,26 @@ def admin_requests(status: str = "All", document: str = "All", search: str = "",
         query = query.filter(or_(DocumentRequest.request_id.ilike(f"%{search}%"), DocumentRequest.document_type.ilike(f"%{search}%"), DocumentRequest.user_id.in_(ids)))
     total = query.count()
     items = query.order_by(DocumentRequest.submitted_at.asc()).offset((page - 1) * page_size).limit(page_size).all()
-    return {"items": [serialize(db, item) for item in items], "total": total, "page": page, "page_size": page_size, "pages": max(1, (total + page_size - 1) // page_size)}
+    processed_by = {}
+    if items:
+        processing_history = (
+            db.query(StatusHistory.request_id, User.full_name)
+            .join(User, User.id == StatusHistory.changed_by)
+            .filter(
+                StatusHistory.request_id.in_([item.id for item in items]),
+                StatusHistory.new_status == "Processing",
+            )
+            .order_by(StatusHistory.changed_at.desc(), StatusHistory.id.desc())
+            .all()
+        )
+        for request_id, full_name in processing_history:
+            processed_by.setdefault(request_id, full_name)
+    serialized_items = []
+    for item in items:
+        serialized = serialize(db, item)
+        serialized["processed_by"] = processed_by.get(item.id)
+        serialized_items.append(serialized)
+    return {"items": serialized_items, "total": total, "page": page, "page_size": page_size, "pages": max(1, (total + page_size - 1) // page_size)}
 
 
 @router.get("/dashboard")

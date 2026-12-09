@@ -6,6 +6,7 @@ from app.database import Base
 from app.models.document_request import DocumentRequest
 from app.models.status_history import StatusHistory
 from app.models.user import User
+from app.routers.admin import admin_requests
 from app.routers.requests import request_detail
 
 
@@ -43,9 +44,11 @@ def test_request_history_shows_staff_actor_name_only_to_staff():
 
             staff_result = request_detail(request.request_id, db, registrar)
             requester_result = request_detail(request.request_id, db, requester)
+            request_list = admin_requests(db=db, admin=registrar)
 
             assert staff_result["status_history"][0]["changed_by_name"] == "Registrar Name"
             assert requester_result["status_history"][0]["changed_by_name"] is None
+            assert request_list["items"][0]["processed_by"] == "Registrar Name"
     finally:
         Base.metadata.drop_all(bind=engine)
         engine.dispose()
