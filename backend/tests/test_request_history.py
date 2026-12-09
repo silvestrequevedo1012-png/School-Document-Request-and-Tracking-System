@@ -1,3 +1,5 @@
+from datetime import date
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -30,6 +32,7 @@ def test_request_history_shows_staff_actor_name_only_to_staff():
                 document_type="Transcript of Records",
                 purpose="Employment",
                 number_of_copies=1,
+                preferred_release_date=date(2026, 12, 15),
                 status="Processing",
             )
             db.add(request)
@@ -49,6 +52,8 @@ def test_request_history_shows_staff_actor_name_only_to_staff():
             assert staff_result["status_history"][0]["changed_by_name"] == "Registrar Name"
             assert requester_result["status_history"][0]["changed_by_name"] is None
             assert request_list["items"][0]["processed_by"] == "Registrar Name"
+            assert request_list["items"][0]["preferred_release_date"] == date(2026, 12, 15)
+            assert staff_result["preferred_release_date"] == date(2026, 12, 15)
     finally:
         Base.metadata.drop_all(bind=engine)
         engine.dispose()
