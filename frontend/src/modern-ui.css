@@ -2160,16 +2160,23 @@ button:disabled {
   }
 }
 
-/* Shared page canvas and theme-safe surfaces for every student and admin route. */
+/* Minimal shared design for student, Registrar, and Administrator routes. */
 .app-shell {
-  --page-glow: rgb(33 132 108 / 9%);
-  --page-glow-secondary: rgb(21 168 207 / 7%);
+  --canvas: #f7f9f8;
+  --surface: #fff;
+  --line: #e5eae7;
+  --ink: #202b26;
+  --ink-soft: #53635b;
+  --muted: #7c8982;
+  --blue: #287454;
+  --blue-soft: #edf5f0;
+  --shadow: 0 2px 8px rgb(24 48 36 / 4%);
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 88% 4%, var(--page-glow-secondary), transparent 32rem),
-    radial-gradient(ellipse at 24% 0%, var(--page-glow), transparent 38rem),
-    var(--canvas);
-  transition: background-color .2s ease, color .2s ease;
+  background-color: var(--canvas);
+  background-image: radial-gradient(#8eaa98 0.55px, transparent 0.55px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  transition: background-color .18s ease, color .18s ease;
 }
 
 .app-layout,
@@ -2181,40 +2188,142 @@ button:disabled {
   min-width: 0;
 }
 
-.panel,
-.dashboard-card,
-.profile-card,
-.notification-list,
-.notification-row,
-.table-wrap,
-.modal,
-.notification-menu {
+.navbar,
+.sidebar {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.sidebar a {
+  color: var(--ink-soft);
+}
+
+.sidebar a:hover {
+  background: #f4f7f5;
   color: var(--ink);
 }
 
+.sidebar a.active {
+  border-color: #d9e9df;
+  background: #edf5f0;
+  box-shadow: none;
+  color: #246748;
+}
+
+.sidebar a.active .sidebar-icon {
+  border-color: #d9e9df;
+  background: #fff;
+  color: #287454;
+}
+
+.page-heading {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-heading h1 {
+  letter-spacing: -.035em;
+}
+
+.eyebrow {
+  color: #287454;
+}
+
 .panel,
 .dashboard-card,
-.profile-card {
+.profile-card,
+.table-wrap,
+.notification-row,
+.notification-menu,
+.modal {
+  border-color: var(--line);
   background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
 }
 
 .panel {
-  box-shadow: 0 12px 32px rgb(19 43 73 / 5%);
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.dashboard-card {
+  min-height: 112px;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color .16s ease, transform .16s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  border-color: #c7d8ce;
+}
+
+.dashboard-card::after {
+  opacity: .55;
 }
 
 .table-wrap {
-  background: var(--surface);
+  overflow: auto;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.table-wrap th {
+  background: #f7f9f8;
+}
+
+.primary-button {
+  background: #287454;
+  box-shadow: none;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #205d43;
+  box-shadow: none;
+}
+
+.secondary-button {
+  border-color: var(--line);
+  background: #f5f7f6;
+  color: #35473d;
+}
+
+.history-tools input,
+.history-tools select,
+.filter-bar input,
+.filter-bar select,
+.form-grid input,
+.form-grid select,
+.form-grid textarea,
+.profile-completion-form input,
+.profile-completion-form select,
+.profile-completion-form textarea,
+.test-email input,
+.dsa-grid input,
+.dsa-grid select {
+  border-color: #dce4df;
+  border-radius: 8px;
 }
 
 .app-shell.dark-mode {
-  --page-glow: rgb(34 120 108 / 13%);
-  --page-glow-secondary: rgb(30 86 145 / 12%);
-  background:
-    radial-gradient(ellipse at 88% 4%, var(--page-glow-secondary), transparent 32rem),
-    radial-gradient(ellipse at 24% 0%, var(--page-glow), transparent 38rem),
-    var(--canvas);
+  --canvas: #111714;
+  --surface: #191f1c;
+  --line: #303a34;
+  --ink: #e5ebe7;
+  --ink-soft: #c1ccc5;
+  --muted: #96a49b;
+  --blue: #8fc8a7;
+  --blue-soft: #202d25;
+  --shadow: 0 2px 8px rgb(0 0 0 / 14%);
+  background-color: var(--canvas);
+  background-image: radial-gradient(#597064 0.55px, transparent 0.55px);
+  color: var(--ink);
 }
 
+.app-shell.dark-mode .navbar,
+.app-shell.dark-mode .sidebar,
 .app-shell.dark-mode .panel,
 .app-shell.dark-mode .dashboard-card,
 .app-shell.dark-mode .profile-card,
@@ -2222,28 +2331,84 @@ button:disabled {
 .app-shell.dark-mode .notification-row,
 .app-shell.dark-mode .notification-menu,
 .app-shell.dark-mode .modal {
+  border-color: var(--line);
   background-color: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.app-shell.dark-mode .sidebar a {
+  color: var(--ink-soft);
+}
+
+.app-shell.dark-mode .sidebar a:hover,
+.app-shell.dark-mode .sidebar a.active {
+  border-color: #34483a;
+  background: #202d25;
+  color: #a9dbba;
+}
+
+.app-shell.dark-mode .sidebar a.active .sidebar-icon {
+  border-color: #3c5745;
+  background: #25362b;
+  color: #a9dbba;
+}
+
+.app-shell.dark-mode .eyebrow,
+.app-shell.dark-mode .subtle-link,
+.app-shell.dark-mode .link-button {
+  color: #9bd2af;
+}
+
+.app-shell.dark-mode .table-wrap th {
+  background: #202723;
+  color: var(--muted);
+}
+
+.app-shell.dark-mode .table-wrap tbody tr,
+.app-shell.dark-mode .notification-row {
+  background: var(--surface);
+}
+
+.app-shell.dark-mode .table-wrap tbody tr:hover,
+.app-shell.dark-mode .notification-row:hover,
+.app-shell.dark-mode .notification-row.unread,
+.app-shell.dark-mode .notification-menu div.unread {
+  background: #202d25;
+}
+
+.app-shell.dark-mode .primary-button {
+  background: #347c56;
+  color: #fff;
+}
+
+.app-shell.dark-mode .secondary-button {
+  border-color: var(--line);
+  background: #242d28;
   color: var(--ink);
 }
 
-.app-shell.dark-mode .dashboard-card {
-  border-color: var(--line);
-}
-
-.app-shell.dark-mode .panel {
-  box-shadow: 0 12px 32px rgb(0 0 0 / 13%);
-}
-
-.app-shell.dark-mode .notification-row.unread {
-  background: #172554;
-}
-
-.app-shell.dark-mode .notification-menu div.unread {
-  background: #172554;
+.app-shell.dark-mode .history-tools input,
+.app-shell.dark-mode .history-tools select,
+.app-shell.dark-mode .filter-bar input,
+.app-shell.dark-mode .filter-bar select,
+.app-shell.dark-mode .form-grid input,
+.app-shell.dark-mode .form-grid select,
+.app-shell.dark-mode .form-grid textarea,
+.app-shell.dark-mode .profile-completion-form input,
+.app-shell.dark-mode .profile-completion-form select,
+.app-shell.dark-mode .profile-completion-form textarea,
+.app-shell.dark-mode .test-email input,
+.app-shell.dark-mode .dsa-grid input,
+.app-shell.dark-mode .dsa-grid select {
+  border-color: #3b4940;
+  background: #141a16;
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell {
+  .app-shell,
+  .dashboard-card {
     transition: none;
   }
 }
