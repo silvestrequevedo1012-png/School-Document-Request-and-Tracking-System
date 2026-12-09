@@ -19,16 +19,17 @@ export default function AdminRequests() {
   useEffect(() => {
     let active = true
     const controller = new AbortController()
-    Promise.all(['All', 'Pending', 'Processing', 'Released'].map(value => api.get('/api/admin/requests', {
+    Promise.all(['All', 'Pending', 'Processing', 'Ready for Claim', 'Released'].map(value => api.get('/api/admin/requests', {
       params: { status: value, page: 1, page_size: 1 },
       signal: controller.signal,
     })))
-      .then(([all, pending, processing, released]) => {
+      .then(([all, pending, processing, unclaimed, claimed]) => {
         if (active) setMetrics({
           total: all.data.total,
           pending: pending.data.total,
           processing: processing.data.total,
-          released: released.data.total,
+          unclaimed: unclaimed.data.total,
+          claimed: claimed.data.total,
         })
       })
       .catch(err => {
@@ -39,21 +40,28 @@ export default function AdminRequests() {
       controller.abort()
     }
   }, [])
-  const quickFilters = ['All', 'Pending', 'Processing', 'Released']
+  const quickFilters = [
+    { value: 'All', label: 'All' },
+    { value: 'Pending', label: 'Pending' },
+    { value: 'Processing', label: 'Processing' },
+    { value: 'Ready for Claim', label: 'Unclaimed' },
+    { value: 'Released', label: 'Claimed' },
+  ]
   return <>
     <div className="page-heading"><div><p className="eyebrow">{user?.role === 'Administrator' ? 'Request Audit' : 'Registrar Queue'}</p><h1>All Requests</h1><p className="heading-caption">Review and manage document requests across the university.</p></div></div>
-    <div className="cards-grid metrics-grid">
+    <div className="cards-grid metrics-grid admin-request-metrics">
       <DashboardCard title="Total Requests" value={metrics?.total} tone="navy" />
       <DashboardCard title="Pending Approval" value={metrics?.pending} tone="amber" />
       <DashboardCard title="Processing" value={metrics?.processing} tone="blue" />
-      <DashboardCard title="Released" value={metrics?.released} tone="green" />
+      <DashboardCard title="Unclaimed" value={metrics?.unclaimed} tone="amber" />
+      <DashboardCard title="Claimed" value={metrics?.claimed} tone="green" />
     </div>
     {metricsError && <div className="alert error" role="alert">{metricsError}</div>}
     <section className="panel">
       <div className="quick-filters" role="group" aria-label="Quick filter requests">
-        {quickFilters.map(value => <button key={value} type="button" className={status === value ? 'quick-filter active' : 'quick-filter'} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1) }}>{value}</button>)}
+        {quickFilters.map(({ value, label }) => <button key={value} type="button" className={status === value ? 'quick-filter active' : 'quick-filter'} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1) }}>{label}</button>)}
       </div>
-      <div className="history-tools"><SearchBar value={search} onChange={value => { setSearch(value); setPage(1) }} placeholder="Search requester or request ID" /><select value={status} onChange={e => { setStatus(e.target.value); setPage(1) }} aria-label="Filter requests by status"><option>All</option>{['Pending','Processing','On Hold','Ready for Claim','Released','Cancelled','Rejected'].map(v => <option key={v}>{v}</option>)}</select></div>
+      <div className="history-tools"><SearchBar value={search} onChange={value => { setSearch(value); setPage(1) }} placeholder="Search requester or request ID" /><select value={status} onChange={e => { setStatus(e.target.value); setPage(1) }} aria-label="Filter requests by status"><option value="All">All</option>{[['Pending', 'Pending'], ['Processing', 'Processing'], ['On Hold', 'On Hold'], ['Ready for Claim', 'Unclaimed'], ['Released', 'Claimed'], ['Cancelled', 'Cancelled'], ['Rejected', 'Rejected']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
       {!data ? <LoadingSpinner /> : <><RequestTable items={data.items} admin /><Pagination page={page} pages={data.pages} onPage={setPage} /></>}
     </section>
   </>

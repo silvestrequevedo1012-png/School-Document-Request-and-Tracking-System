@@ -25,7 +25,6 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         email=email,
         password_hash=hash_password(payload.password),
         role="User",
-        last_login=datetime.now(timezone.utc),
     )
     db.add(user)
     db.commit()

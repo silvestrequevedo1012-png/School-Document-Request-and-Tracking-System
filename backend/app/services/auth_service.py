@@ -82,7 +82,6 @@ def exchange_google_code(code: str, db: Session) -> User:
             email=email,
             profile_picture=profile.get("picture"),
             role="User",
-            last_login=datetime.now(timezone.utc),
         )
         db.add(user)
     db.commit()

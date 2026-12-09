@@ -385,6 +385,10 @@ textarea:focus-visible {
   margin-bottom: 18px;
 }
 
+.admin-request-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+
 .dashboard-card {
   min-height: 96px;
   padding: 15px 16px;
