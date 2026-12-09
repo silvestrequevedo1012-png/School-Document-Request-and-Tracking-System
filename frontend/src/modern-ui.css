@@ -2159,3 +2159,91 @@ button:disabled {
     transition-duration: .01ms;
   }
 }
+
+/* Shared page canvas and theme-safe surfaces for every student and admin route. */
+.app-shell {
+  --page-glow: rgb(33 132 108 / 9%);
+  --page-glow-secondary: rgb(21 168 207 / 7%);
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 88% 4%, var(--page-glow-secondary), transparent 32rem),
+    radial-gradient(ellipse at 24% 0%, var(--page-glow), transparent 38rem),
+    var(--canvas);
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.app-layout,
+.main-content {
+  background: transparent;
+}
+
+.main-content {
+  min-width: 0;
+}
+
+.panel,
+.dashboard-card,
+.profile-card,
+.notification-list,
+.notification-row,
+.table-wrap,
+.modal,
+.notification-menu {
+  color: var(--ink);
+}
+
+.panel,
+.dashboard-card,
+.profile-card {
+  background: var(--surface);
+}
+
+.panel {
+  box-shadow: 0 12px 32px rgb(19 43 73 / 5%);
+}
+
+.table-wrap {
+  background: var(--surface);
+}
+
+.app-shell.dark-mode {
+  --page-glow: rgb(34 120 108 / 13%);
+  --page-glow-secondary: rgb(30 86 145 / 12%);
+  background:
+    radial-gradient(ellipse at 88% 4%, var(--page-glow-secondary), transparent 32rem),
+    radial-gradient(ellipse at 24% 0%, var(--page-glow), transparent 38rem),
+    var(--canvas);
+}
+
+.app-shell.dark-mode .panel,
+.app-shell.dark-mode .dashboard-card,
+.app-shell.dark-mode .profile-card,
+.app-shell.dark-mode .table-wrap,
+.app-shell.dark-mode .notification-row,
+.app-shell.dark-mode .notification-menu,
+.app-shell.dark-mode .modal {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.app-shell.dark-mode .dashboard-card {
+  border-color: var(--line);
+}
+
+.app-shell.dark-mode .panel {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 13%);
+}
+
+.app-shell.dark-mode .notification-row.unread {
+  background: #172554;
+}
+
+.app-shell.dark-mode .notification-menu div.unread {
+  background: #172554;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell {
+    transition: none;
+  }
+}
