@@ -2412,3 +2412,40 @@ button:disabled {
     transition: none;
   }
 }
+
+.registrar-modal {
+  width: min(480px, calc(100% - 32px));
+}
+
+.registrar-modal h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.registrar-modal .modal-description {
+  margin: 8px 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.registrar-modal-form {
+  display: grid;
+  gap: 15px;
+}
+
+.registrar-modal-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.registrar-modal-form input {
+  width: 100%;
+}
+
+.registrar-modal-form .modal-actions {
+  margin-top: 5px;
+}

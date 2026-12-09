@@ -20,6 +20,8 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true)
   const [registrar, setRegistrar] = useState(emptyRegistrar)
   const [creating, setCreating] = useState(false)
+  const [registrarModalOpen, setRegistrarModalOpen] = useState(false)
+  const [registrarError, setRegistrarError] = useState('')
   const [updatingUserId, setUpdatingUserId] = useState(null)
 
   useEffect(() => {
@@ -56,16 +58,17 @@ export default function AdminUsers() {
 
   const createRegistrar = async event => {
     event.preventDefault()
-    setError('')
+    setRegistrarError('')
     setMessage('')
     setCreating(true)
     try {
       await api.post('/api/admin/users/registrars', registrar)
       setRegistrar(emptyRegistrar)
+      setRegistrarModalOpen(false)
       setMessage('Registrar account created.')
       setUsers(await loadUsers())
     } catch (err) {
-      setError(err.response?.data?.detail || 'Could not create the registrar account.')
+      setRegistrarError(err.response?.data?.detail || 'Could not create the registrar account.')
     } finally {
       setCreating(false)
     }
@@ -88,13 +91,21 @@ export default function AdminUsers() {
     <div className="page-heading"><div><p className="eyebrow">Accounts</p><h1>Users</h1><p className="heading-caption">Create registrar accounts and manage school access.</p></div></div>
     <section className="panel">
       <h2>Create registrar account</h2>
-      <form className="history-tools" onSubmit={createRegistrar}>
-        <input aria-label="Registrar full name" autoComplete="name" placeholder="Full name" minLength="2" maxLength="120" required value={registrar.full_name} onChange={e => setRegistrar({ ...registrar, full_name: e.target.value })} />
-        <input aria-label="Registrar email" type="email" autoComplete="email" placeholder="Email address" maxLength="254" required value={registrar.email} onChange={e => setRegistrar({ ...registrar, email: e.target.value })} />
-        <input aria-label="Registrar password" type="password" autoComplete="new-password" placeholder="Password (at least 8 characters)" minLength="8" maxLength="128" required value={registrar.password} onChange={e => setRegistrar({ ...registrar, password: e.target.value })} />
-        <button className="primary-button" disabled={creating}>{creating ? 'Creating…' : 'Create registrar'}</button>
-      </form>
+      <button className="primary-button" type="button" onClick={() => { setRegistrarError(''); setRegistrarModalOpen(true) }}>Create registrar</button>
     </section>
+    {registrarModalOpen && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !creating) setRegistrarModalOpen(false) }}>
+      <section className="modal registrar-modal" role="dialog" aria-modal="true" aria-labelledby="registrar-modal-title">
+        <h2 id="registrar-modal-title">Create registrar account</h2>
+        <p className="modal-description">Add a staff account with access to manage document requests.</p>
+        {registrarError && <div className="alert error" role="alert">{registrarError}</div>}
+        <form className="registrar-modal-form" onSubmit={createRegistrar}>
+          <label>Full name<input autoFocus autoComplete="name" placeholder="Enter full name" minLength="2" maxLength="120" required value={registrar.full_name} onChange={e => setRegistrar({ ...registrar, full_name: e.target.value })} /></label>
+          <label>Email address<input type="email" autoComplete="email" placeholder="name@example.com" maxLength="254" required value={registrar.email} onChange={e => setRegistrar({ ...registrar, email: e.target.value })} /></label>
+          <label>Password<input type="password" autoComplete="new-password" placeholder="At least 8 characters" minLength="8" maxLength="128" required value={registrar.password} onChange={e => setRegistrar({ ...registrar, password: e.target.value })} /></label>
+          <div className="modal-actions"><button className="secondary-button" type="button" disabled={creating} onClick={() => setRegistrarModalOpen(false)}>Cancel</button><button className="primary-button" type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create registrar'}</button></div>
+        </form>
+      </section>
+    </div>}
     <section className="panel">
       <div className="history-tools"><SearchBar value={search} onChange={setSearch} placeholder="Search name or email" /><span className="result-count">{users.length} {users.length === 1 ? 'account' : 'accounts'}</span></div>
       {error && <div className="alert error" role="alert">{error}</div>}
