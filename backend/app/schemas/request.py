@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from typing import Optional, List
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 DOCUMENT_TYPES = [
@@ -47,6 +47,14 @@ class CancelRequest(BaseModel):
 
 class RejectRequest(BaseModel):
     reason: str = Field(min_length=3, max_length=1000)
+
+    @field_validator("reason")
+    @classmethod
+    def normalize_reason(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 3:
+            raise ValueError("Reason must contain at least 3 non-space characters")
+        return value
 
 
 class ReleaseDateUpdate(BaseModel):

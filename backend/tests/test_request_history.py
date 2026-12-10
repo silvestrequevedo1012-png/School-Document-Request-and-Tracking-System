@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -10,6 +12,15 @@ from app.models.status_history import StatusHistory
 from app.models.user import User
 from app.routers.admin import admin_requests
 from app.routers.requests import request_detail
+from app.schemas.request import RejectRequest
+
+
+def test_staff_closure_reason_must_be_nonblank_and_is_trimmed():
+    assert RejectRequest(reason="  Missing supporting document  ").reason == "Missing supporting document"
+
+    for reason in ("", "  ", " a "):
+        with pytest.raises(ValidationError):
+            RejectRequest(reason=reason)
 
 
 def test_request_history_shows_staff_actor_name_only_to_staff():
@@ -54,6 +65,32 @@ def test_request_history_shows_staff_actor_name_only_to_staff():
             assert request_list["items"][0]["processed_by"] == "Registrar Name"
             assert request_list["items"][0]["preferred_release_date"] == date(2026, 12, 15)
             assert staff_result["preferred_release_date"] == date(2026, 12, 15)
+
+            rejected_request = DocumentRequest(
+                request_id="REQ-000002",
+                user_id=requester.id,
+                document_type="Diploma",
+                purpose="Employment",
+                number_of_copies=1,
+                status="Rejected",
+                rejection_reason="Missing supporting document",
+            )
+            cancelled_request = DocumentRequest(
+                request_id="REQ-000003",
+                user_id=requester.id,
+                document_type="School Clearance",
+                purpose="Graduation",
+                number_of_copies=1,
+                status="Cancelled",
+                cancellation_reason="Clearance requirements are incomplete",
+            )
+            db.add_all([rejected_request, cancelled_request])
+            db.commit()
+
+            rejected_result = request_detail(rejected_request.request_id, db, requester)
+            cancelled_result = request_detail(cancelled_request.request_id, db, requester)
+            assert rejected_result["rejection_reason"] == "Missing supporting document"
+            assert cancelled_result["cancellation_reason"] == "Clearance requirements are incomplete"
     finally:
         Base.metadata.drop_all(bind=engine)
         engine.dispose()

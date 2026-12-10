@@ -509,6 +509,7 @@ button:disabled {
 .form-grid textarea,
 .modal input,
 .modal select,
+.modal textarea,
 .profile-completion-form input,
 .profile-completion-form select,
 .profile-completion-form textarea,
@@ -521,6 +522,11 @@ button:disabled {
   color: var(--ink);
   box-shadow: none;
   transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.modal textarea {
+  min-height: 110px;
+  resize: vertical;
 }
 
 .search-bar input {

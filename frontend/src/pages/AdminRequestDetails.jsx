@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import api from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import RequestTimeline from '../components/RequestTimeline'
-import RejectModal from '../components/RejectModal'
+import RequestReasonModal from '../components/RequestReasonModal'
 import ReleaseDateModal from '../components/ReleaseDateModal'
 import ConfirmModal from '../components/ConfirmModal'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -47,9 +47,9 @@ export default function AdminRequestDetails() {
     {request.status === 'Processing' && request.release_date && <button className="primary-button" disabled={acting} onClick={() => action({ method:'post', url:()=>`/api/admin/requests/${requestId}/ready` })}>Ready for Claim</button>}
     {request.status === 'Ready for Claim' && <button className="primary-button" disabled={acting} onClick={() => setModal('release')}>Release Document</button>}
   </div>}</section><section className="panel"><h2>Status Timeline</h2><RequestTimeline history={request.status_history} request={request} /></section></div>
-  <RejectModal open={modal === 'reject'} disabled={acting} onClose={() => setModal('')} onConfirm={reason => action({ method:'post', url:()=>`/api/admin/requests/${requestId}/reject`, body:{reason} })} />
+  <RequestReasonModal open={modal === 'reject'} disabled={acting} title="Reject Request" reasonLabel="Rejection reason" confirmLabel="Reject" onClose={() => setModal('')} onConfirm={reason => action({ method:'post', url:()=>`/api/admin/requests/${requestId}/reject`, body:{reason} })} />
   <ReleaseDateModal open={modal === 'date'} disabled={acting} value={request.release_date || ''} onClose={() => setModal('')} onConfirm={release_date => action({ method:'patch', url:()=>`/api/admin/requests/${requestId}/release-date`, body:{release_date} })} />
   <ConfirmModal open={modal === 'release'} disabled={acting} title="Release Document" message="Mark this document as released?" confirmLabel="Release" onClose={() => setModal('')} onConfirm={() => action({ method:'post', url:()=>`/api/admin/requests/${requestId}/release` })} />
-  <ConfirmModal open={modal === 'cancel'} disabled={acting} title="Cancel Request" message="Cancel this request?" confirmLabel="Cancel" onClose={() => setModal('')} onConfirm={() => action({ method:'post', url:()=>`/api/admin/requests/${requestId}/cancel`, body:{reason:'Cancelled by request staff'} })} />
+  <RequestReasonModal open={modal === 'cancel'} disabled={acting} title="Cancel Request" reasonLabel="Cancellation reason" confirmLabel="Cancel Request" onClose={() => setModal('')} onConfirm={reason => action({ method:'post', url:()=>`/api/admin/requests/${requestId}/cancel`, body:{reason} })} />
   </>
 }
